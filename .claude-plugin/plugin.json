@@ -1,0 +1,7 @@
+{
+  "name": "gf-autopilot",
+  "version": "0.1.0",
+  "description": "반복해서 쓰는 단순한 git-flow 패턴을 고정한 스킬: 레포 초기화(gf-init)와 릴리즈(gf-release)",
+  "author": { "name": "hgjang" },
+  "keywords": ["git", "git-flow", "git-flow-next", "release", "changelog"]
+}
