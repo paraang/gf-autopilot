@@ -1,8 +1,7 @@
 ---
 name: gf-release
-description: 새 버전을 받아 git-flow 릴리즈를 수행한다. 메타 파일 버전 변경, CHANGELOG.md 작성, 병합, 태그, push까지 진행한다.
+description: 새 버전을 받아 git-flow 릴리즈를 수행한다. 메타 파일 버전 변경, CHANGELOG.md 작성, 병합, 태그, push까지 진행한다. 사용자가 현재 레포를 지금 릴리즈하라고 분명히 요청하거나("1.4.0 릴리즈해 줘") 중단된 릴리즈를 이어가라고 할 때만 사용한다. 릴리즈에 관한 질문, 계획, 버전 논의에는 사용하지 않는다.
 argument-hint: "<버전, 예: 1.4.0>"
-disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" current) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" prepare *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" verify *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" commit *)
 ---
 
@@ -12,7 +11,8 @@ allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" current) Bash("${CLAUD
 `gf.sh`가 `ERROR`로 멈추면 우회하지 말고 메시지와 해결 방법을 사용자에게 알린다.
 아래 예시의 `1.4.0`은 실제 버전으로 바꾼다.
 
-버전이 비어 있으면 현재 버전을 보여주고 새 버전을 묻는다.
+버전이 비어 있고 대화에서도 사용자가 버전을 정하지 않았으면, 현재 버전을 보여주고 새 버전을 묻는다.
+버전을 임의로 정하지 않는다.
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" current

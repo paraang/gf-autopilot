@@ -84,6 +84,13 @@ s_detect() {
   says 'package.json: 1.2.3' "$GF" detect; says 'Cargo.toml: 1.2.4' "$GF" detect
   says 'pom.xml: 1.2.5' "$GF" detect; says 'gradle.properties: 1.2.6' "$GF" detect
   says 'build.gradle: 1.2.7' "$GF" detect; says 'pyproject.toml: 1.2.8' "$GF" detect
+  printf '{\n  "version": "1.2.8"\n}\n' > sub/plugin.json; printf '1.2.8\n' > VERSION
+  printf 'const Version string = "1.2.8"\n' > v.go; printf '__version__ = "1.2.8"\n' > sub/v.py
+  printf '{\n  "version": "1.2.8"\n}\n' > package-lock.json; printf 'version: 1.2.8\n' > CHANGELOG.md
+  git add -A
+  for f in sub/plugin.json:2 VERSION:1 v.go:1 sub/v.py:1; do says "$f:" "$GF" detect; done
+  "$GF" detect > "$T/detect"
+  no grep -E '^(package-lock.json|CHANGELOG.md|package.json|Cargo.toml):[0-9]+:' "$T/detect"
   says 'go.mod: Go' "$GF" detect; says 'sub/Cargo.toml: 자체 버전 없음' "$GF" detect
 }
 

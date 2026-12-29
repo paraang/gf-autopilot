@@ -33,13 +33,27 @@ allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" check) Bash("${CLAUDE_
 "${CLAUDE_PLUGIN_ROOT}/scripts/gf.sh" detect
 ```
 
-1. 이 레포 자신의 버전이 적힌 파일을 고른다. 예제, 테스트 픽스처, `자체 버전 없음`으로 나온 파일은 뺀다.
-2. 고른 버전과 같은 문자열이 소스에 상수로 있는지 `git grep -nF '<버전>'`으로 찾아 후보에 넣는다.
-   lock 파일과 CHANGELOG.md는 넣지 않는다. Go 레포는 버전 상수가 없으면 목록이 비어도 된다.
+1. `manifests`에서 이 레포 자신의 버전이 적힌 파일을 고른다. 예제, 테스트 픽스처, `자체 버전 없음`으로
+   나온 파일은 뺀다.
+2. 자동 감지 목록 밖에서 함께 바꿔야 할 파일을 찾는다.
+   - `other candidates`의 각 줄을 해당 파일에서 확인한다. 이 레포 자신의 버전만 남기고 의존성, 도구,
+     스키마, API 버전은 뺀다. 자주 해당하는 예: `.claude-plugin/plugin.json`, 브라우저 확장의
+     `manifest.json`, `Chart.yaml`, `pubspec.yaml`, `*.csproj`, `VERSION`, 소스의 버전 상수.
+   - 버전을 알면 `git grep -nF '<버전>'`으로 다른 위치도 찾는다. README의 설치 명령이나 배지, 배포
+     설정의 이미지 태그 등이 해당한다.
+   - lock 파일과 CHANGELOG.md는 넣지 않는다.
 3. 파일끼리 버전이 다르면 알린다. 패키지마다 따로 버전을 올리는 모노레포는 지원하지 않으므로 멈춘다.
 4. 필요한 도구를 확인한다. `package-lock.json`이 있으면 `npm`, `Cargo.lock`이 있으면 `cargo`,
    하위 모듈이 있는 `pom.xml`이면 `mvn`이 필요하다. 없으면 알린다.
-5. 목록을 보여주고 확인받은 뒤, 레포 루트에 `.gf-autopilot.json`을 만든다.
+5. 아래처럼 나눠 제안하고 확인받는다. 추가 후보가 없으면 없다고 알리고, 후보로 나왔지만 뺀 파일이
+   있으면 이유를 한 줄로 알린다. 등록할 파일이 하나도 없어도(Go 등) 목록을 비운 채 진행할지 확인한다.
+
+   | 구분 | 파일 | 현재 버전 | 이유 |
+   |---|---|---|---|
+   | 자동 감지 | `package.json` | 1.3.0 | npm 패키지 버전 |
+   | 추가 제안 | `src/version.ts` | 1.3.0 | 화면에 표시되는 버전 상수 |
+
+6. 확인받은 목록으로 레포 루트에 `.gf-autopilot.json`을 만든다.
 
    ```json
    {

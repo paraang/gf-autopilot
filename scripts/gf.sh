@@ -210,15 +210,29 @@ cmd_init() {
   info "운영 브랜치: $(git config "gitflow.branch.$DEVELOP.parent"), 개발 브랜치: $DEVELOP, 태그 접두사: v"
 }
 
+# Known manifests first, then any other tracked line that looks like a version.
+# The second part is a hint list: it also catches dependency and tool versions.
 cmd_detect() {
-  local f v
+  local f v found
   in_repo
+  echo "manifests:"
   git ls-files | while IFS= read -r f; do
     if [ "${f##*/}" = go.mod ]; then echo "$f: Go 모듈 (버전은 git 태그)"; continue; fi
     is_manifest "$f" && [ -f "$f" ] || continue
     v=$(file_version "$f")
     if [ -n "$v" ]; then echo "$f: $v"; else echo "$f: 자체 버전 없음"; fi
   done
+  found=$(
+    git grep -nIiE "version[\"'_]*( string)?[[:space:]]*[:=>][[:space:]]*[\"']?v?[0-9]+\.[0-9]+\.[0-9]+" -- \
+      . ':!*.lock' ':!*lock.json' ':!*lock.yaml' ':!go.sum' ':(exclude,icase)*changelog*' ':!vendor/' ':!node_modules/'
+    git grep -nIiE '^v?[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*$' -- ':(icase)version' ':(icase)*/version' ':(icase)*version.txt'
+  )
+  found=$(printf '%s\n' "$found" | while IFS= read -r f; do
+    if [ -n "$f" ] && ! is_manifest "${f%%:*}"; then printf '%.160s\n' "$f"; fi
+  done | sort -u)
+  echo "other candidates:"
+  printf '%s\n' "$found" | head -40
+  [ "$(printf '%s\n' "$found" | wc -l)" -le 40 ] || echo "... 40줄까지만 표시"
 }
 
 cmd_init_commit() {
